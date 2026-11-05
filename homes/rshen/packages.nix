@@ -2,8 +2,8 @@
 # and x86_64-linux. The full profile currently imports this on the Macs; the lab
 # servers import only agents.nix through the narrow exported module.
 #
-# Anything Mac- or desktop-only belongs in ./gui.nix; anything specific to one
-# server belongs in ./machines/<host>.nix.
+# Mac-only CLI belongs in modules/darwin/packages.nix; desktop tools belong in
+# ./gui.nix. Server-specific packages stay in the consuming repo.
 { pkgs, ... }:
 
 {
@@ -29,7 +29,6 @@
     killall # Kill processes by name
     ncdu # Disk space utility
     ripgrep # Fast text search tool
-    tmux # Terminal multiplexer
     tree # Directory tree viewer
     wget # File downloader
 

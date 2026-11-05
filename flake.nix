@@ -127,7 +127,7 @@
       # system rebuild, writing its generation under
       # /nix/var/nix/profiles/per-user; a standalone switch writes to
       # ~/.local/state/nix/profiles/home-manager. Both would claim ~/.config and
-      # clobber each other's symlinks. Use this with `nix build` only.
+      # clobber each other's symlinks. Use this for evaluation only.
       homeConfigurations."rshen@oppy" = home-manager.lib.homeManagerConfiguration {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
         modules = [

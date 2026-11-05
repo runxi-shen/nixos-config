@@ -67,16 +67,17 @@ nix run .#rollback       # list generations and switch back to one
 nix run .#clean          # garbage-collect generations older than 7 days
 
 nix flake check          # validate all outputs
-nix run nixpkgs#statix -- check .   # lint (the only CI job)
+nix run --inputs-from . nixpkgs#statix -- check .   # lint using this flake's pin
 ```
 
 `build` and `build-switch` resolve the host at runtime via `scutil --get LocalHostName`,
 and accept an explicit override: `nix run .#build-switch -- <host>`.
 
-**Updating inputs.** `nixpkgs` is deliberately pinned to `241313f4e8e5` (2026-07-19) because
-of a livekit-on-darwin breakage. Use `nix flake lock` to prune orphaned nodes — it preserves
-pins. `nix flake update` (no argument) would silently un-pin nixpkgs. To bump one input:
-`nix flake update claude-code`.
+**Updating inputs.** `flake.lock` is the source of truth for input revisions. Use
+`nix flake lock` to prune orphaned nodes while preserving existing pins. Update only the
+requested input, e.g. `nix flake update claude-code`; `nix flake update` without an argument
+updates all inputs, including nixpkgs. The historical July pin has since been updated;
+see `docs/multi-machine-migration.md` for the original breakages.
 
 ## Architecture
 
@@ -199,7 +200,8 @@ secrets set is currently empty — the plumbing exists, nothing uses it yet. Con
 
 ## CI
 
-One workflow: `statix` lint. The three upstream workflows that built
+One workflow: `statix` lint, resolved from this flake's locked nixpkgs via
+`--inputs-from .` rather than the global registry. The three upstream workflows that built
 `dustinlyons/nixos-config` templates were removed — one was scheduled weekly and would have
 auto-PR'd an unpinned `flake.lock` over the deliberate nixpkgs pin.
 

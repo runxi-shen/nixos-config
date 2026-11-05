@@ -18,10 +18,8 @@ in
   home.packages = with pkgs; [
     # claude-code, codex and pi-coding-agent live in ./agents.nix -- they are
     # pinned to this flake's own inputs so the export stays version-stable.
-    direnv # Environment variable management per directory
     gcc # GNU Compiler Collection
     gh # GitHub CLI
-    git # Version control (also managed by home-manager)
     glab # GitLab CLI
     go # Go programming language
     gopls # Go language server

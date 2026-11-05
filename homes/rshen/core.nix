@@ -197,7 +197,6 @@ in
 
           " Relative line numbers for easy movement
           set relativenumber
-          set rnu
 
           "" Whitespace rules
           set tabstop=8
@@ -210,8 +209,6 @@ in
           set gdefault
 
           "" Statusbar
-          set nocompatible " Disable vi-compatibility
-          set laststatus=2 " Always show the statusline
           let g:airline_theme='bubblegum'
           let g:airline_powerline_fonts = 1
 
@@ -255,20 +252,7 @@ in
 
           "" Like a boss, sudo AFTER opening the file to write
           cmap w!! w !sudo tee % >/dev/null
-
-          let g:startify_lists = [
-            \ { 'type': 'dir',       'header': ['   Current Directory '. getcwd()] },
-            \ { 'type': 'sessions',  'header': ['   Sessions']       },
-            \ { 'type': 'bookmarks', 'header': ['   Bookmarks']      }
-            \ ]
-
-          let g:startify_bookmarks = [
-            \ '~/.local/share/src',
-            \ ]
-
-          let g:airline_theme='bubblegum'
-          let g:airline_powerline_fonts = 1
-          '';
+        '';
       };
 
       ssh = {
