@@ -65,9 +65,7 @@
     primaryUser = user;
     stateVersion = 4;
     defaults = {
-      LaunchServices = {
-        LSQuarantine = false;
-      };
+      LaunchServices.LSQuarantine = true;
       NSGlobalDomain = {
         AppleShowAllExtensions = true;
         ApplePressAndHoldEnabled = false;

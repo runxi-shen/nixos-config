@@ -1,18 +1,15 @@
-name: Statix Lint
+name: Lint and secrets
 
 on:
   push:
     branches:
       - main
-    paths-ignore:
-      - '.github/**'
-      - 'README.md'
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - '.github/**'
-      - 'README.md'
+
+permissions:
+  contents: read
 
 jobs:
   lint:
@@ -20,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install Nix
         # Pinned to a release tag, not @main. @main was inherited from upstream
@@ -33,3 +32,7 @@ jobs:
       - name: Run statix linter
         # Resolve nixpkgs from this flake's lock, not the global registry.
         run: nix run --extra-experimental-features 'nix-command flakes' --inputs-from . nixpkgs#statix -- check .
+
+      - name: Scan current files for secrets
+        # Historical credentials need revocation; don't hide them in an allowlist.
+        run: nix run --inputs-from . nixpkgs#gitleaks -- dir . --redact=100

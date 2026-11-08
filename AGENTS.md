@@ -200,8 +200,10 @@ secrets set is currently empty — the plumbing exists, nothing uses it yet. Con
 
 ## CI
 
-One workflow: `statix` lint, resolved from this flake's locked nixpkgs via
-`--inputs-from .` rather than the global registry. The three upstream workflows that built
+One workflow: `statix` lint and Gitleaks scanning of current files, both resolved from
+this flake's locked nixpkgs via `--inputs-from .` rather than the global registry.
+The workflow has read-only repository access and does not persist checkout credentials.
+The three upstream workflows that built
 `dustinlyons/nixos-config` templates were removed — one was scheduled weekly and would have
 auto-PR'd an unpinned `flake.lock` over the deliberate nixpkgs pin.
 
@@ -211,9 +213,11 @@ so both are pinned to release tags (`actions/checkout@v4`,
 `DeterminateSystems/nix-installer-action@v22`) rather than `@main`, which re-resolved on
 every run and could break CI from a third party's push.
 
-`lint.yml` sets `paths-ignore: ['.github/**', 'README.md']`, so a commit touching only CI or
-the README does **not** trigger it — a workflow change is first exercised on the next push
-that touches a `.nix` file.
+`lint.yml` runs on every push and pull request targeting `main`, including CI and README
+changes. Gitleaks scans the checked-out files, not historical commits. For a history audit:
+`nix run --inputs-from . nixpkgs#gitleaks -- git . --log-opts='--all' --redact=100`.
+An inherited OpenAI-style credential remains in the 2023 history; its owner must confirm
+revocation. Never add the credential itself to an issue, log, or allowlist.
 
 ## History
 

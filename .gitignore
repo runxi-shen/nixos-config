@@ -3,3 +3,12 @@
 result
 .DS_Store
 .claude
+
+# Local credentials must never enter the public flake or Nix store.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_ed25519*
+id_rsa*
