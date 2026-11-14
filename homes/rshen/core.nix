@@ -268,7 +268,7 @@ in
         # out so resolution does not depend on the MagicDNS search domain.
         # `rshen` is the account on all three; see `home.username` above.
         settings = lib.genAttrs [ "karkinos" "oppy" "spirit" ] (host: {
-          HostName = "${host}.tail5e510f.ts.net";
+          HostName = "${host}.tail27b080.ts.net";
           User = "rshen";
           # known_hosts was populated under the short names, and MagicDNS hands
           # out no key material -- pin verification to the short name so the
