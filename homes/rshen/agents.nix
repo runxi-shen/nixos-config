@@ -36,9 +36,16 @@ let
   # "simplify" that to `ourPkgs.claude-code`: it would fail on any consumer
   # without allowUnfree.
   ourPkgs = rshenInputs.nixpkgs.legacyPackages.${system};
+  # Antigravity is unfree; allow only this package without changing the consumer's policy.
+  antigravityPkgs = import rshenInputs.nixpkgs {
+    inherit system;
+    config.allowUnfreePredicate = pkg: pkgs.lib.getName pkg == "antigravity-cli";
+  };
 in
 {
   home.packages = [
+    antigravityPkgs.antigravity-cli
+
     # Mac releases need to keep pace with model support independently of
     # nixpkgs. Linux tracks the pinned nixpkgs package (currently 0.164.0);
     # the prebuilt Mac release is never evaluated there.
