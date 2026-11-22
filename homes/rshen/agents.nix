@@ -46,13 +46,8 @@ in
   home.packages = [
     antigravityPkgs.antigravity-cli
 
-    # Mac releases need to keep pace with model support independently of
-    # nixpkgs. Linux tracks the pinned nixpkgs package (currently 0.164.0);
-    # the prebuilt Mac release is never evaluated there.
-    (if system == "aarch64-darwin" then
-      ourPkgs.callPackage ../../modules/darwin/codex-package.nix { }
-    else
-      ourPkgs.codex)
+    # Pin Codex independently of nixpkgs on both Macs and Linux servers.
+    (ourPkgs.callPackage ../../modules/shared/codex-package.nix { })
 
     # Absent entirely from neusis's pin. Upstream is earendil-works/pi, which is
     # the same repository as the older badlogic/pi-mono path (GitHub repo id
