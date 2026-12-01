@@ -4,7 +4,7 @@
 #
 # Mac-only CLI belongs in modules/darwin/packages.nix; desktop tools belong in
 # ./gui.nix. Server-specific packages stay in the consuming repo.
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   home.packages = with pkgs; [
@@ -12,7 +12,6 @@
     age # File encryption tool (used by agenix)
     gnupg # GNU Privacy Guard
     libfido2 # FIDO2 library
-    openssh # SSH client and server
 
     # CLI essentials
     bat # Cat clone with syntax highlighting
@@ -57,5 +56,8 @@
     # Shell
     bash-completion # Bash completion scripts
     zsh-powerlevel10k # Zsh theme
+  ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    # macOS must use Apple's SSH client for login-Keychain passphrases.
+    pkgs.openssh
   ];
 }

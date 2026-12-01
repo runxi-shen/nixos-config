@@ -282,6 +282,11 @@ in
             # Set the default values we want to keep
             SendEnv = [ "LANG" "LC_*" ];
             HashKnownHosts = true;
+          } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+            # The agent is empty after reboot; Apple's SSH reloads from Keychain.
+            IgnoreUnknown = "UseKeychain";
+            UseKeychain = true;
+            AddKeysToAgent = "yes";
           };
         };
       };

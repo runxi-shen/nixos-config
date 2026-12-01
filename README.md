@@ -130,6 +130,24 @@ Reload the daemon afterwards — `determinate-nixd` has no `restart` subcommand:
 sudo launchctl kickstart -k system/systems.determinate.nix-daemon
 ```
 
+## SSH after a Mac restart
+
+Macs use `/usr/bin/ssh`, not Nix's OpenSSH: only Apple's client can retrieve
+key passphrases from the login Keychain. The managed SSH config enables
+`UseKeychain` and `AddKeysToAgent`, so the first connection after a restart
+unlocks the key and loads it into the agent automatically.
+
+For a new key, save its passphrase once (interactively):
+
+```bash
+/usr/bin/ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+```
+
+If a running app still uses another SSH client, reload the existing Keychain
+entries into the shared agent with `/usr/bin/ssh-add --apple-load-keychain`.
+Keys stay in `~/.ssh`; neither private keys nor passphrases belong in this repo.
+This requires an unlocked login Keychain, normally unlocked by macOS login.
+
 ## Layout
 
 ```
