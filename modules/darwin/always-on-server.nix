@@ -18,28 +18,28 @@
   # ---------------------------------------------------------------------------
   # Remote shell
   # ---------------------------------------------------------------------------
-  # Two independent paths in, on purpose, because they fail for different
-  # reasons:
+  # Ordinary OpenSSH over Tailscale, NOT Tailscale SSH. Keep the daemon's
+  # `tailscale set --ssh=false` preference: Tailscale SSH intercepts port 22
+  # and bypasses these sshd restrictions and authorized_keys entirely.
   #
-  #   tailnet IP:22  -> Tailscale SSH. Identity-based, governed by tailnet
-  #                     ACLs, needs no keys on the client. This is the path
-  #                     that makes a phone usable. Enabled on the daemon with
-  #                     `tailscale up --ssh`, not from here -- it is tailnet
-  #                     state, not host state.
-  #   LAN IP:22      -> this sshd. Survives tailscaled being broken or the
-  #                     tailnet being unreachable, which is exactly when you
-  #                     need a way in.
-  #
-  # tailscaled intercepts :22 on the tailnet address before sshd sees it, so
-  # the two coexist without a port conflict.
+  # Only rshen-mbp's stable tailnet IPv4/IPv6 addresses may authenticate, and
+  # only as this host's user. LAN addresses and every other tailnet device
+  # are deliberately excluded, even if they possess an authorized key.
+  # The only authorized client key is public; its private half stays on
+  # rshen-mbp. The shared lab policy is deliberately untouched: AllowUsers
+  # protects SSH authentication, not other listening services.
   services.openssh = {
     enable = true;
     extraConfig = ''
-      # Keys only. There is no interactive user at this machine to type a
-      # password, so password auth could only ever serve an attacker.
+      AllowUsers ${user}@100.127.249.64 ${user}@fd7a:115c:a1e0::532:f941
+      AuthenticationMethods publickey
+      PubkeyAuthentication yes
+      # Use only nix-darwin's AuthorizedKeysCommand, not unmanaged key files.
+      AuthorizedKeysFile none
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       PermitRootLogin no
+      UseDNS no
 
       # Drop sessions whose client vanished (phone locked, laptop lid shut)
       # instead of accumulating dead sshd processes for days. 60s x 5 = 5min.
@@ -49,6 +49,10 @@
       ClientAliveCountMax 5
     '';
   };
+
+  users.users.${user}.openssh.authorizedKeys.keys = [
+    ''from="100.127.249.64,fd7a:115c:a1e0::532:f941" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINnR5jOdm/z888ls23+R3FfJU3QkmH89rzhVrLWr+Rrj shenrunxi@gmail.com''
+  ];
 
   # ---------------------------------------------------------------------------
   # Tailnet
@@ -66,6 +70,11 @@
   # out of its cask list -- two tailscaled instances fight over the utun
   # interface. Use the CLI here; the GUI lives on the other Mac.
   services.tailscale.enable = true;
+
+  # Modern tailscaled manages /etc/resolver itself and refuses to follow
+  # nix-darwin's symlink out of that directory ("path escapes from parent").
+  # Let the daemon own this file; activation removes the old managed symlink.
+  environment.etc."resolver/ts.net".enable = false;
 
   # ---------------------------------------------------------------------------
   # Power
@@ -121,6 +130,11 @@
   # than sleep halfway through a task. It is also why this module must not be
   # applied to a laptop that travels.
   system.activationScripts.postActivation.text = lib.mkAfter ''
+    # Otherwise Tailscale SSH would bypass OpenSSH's source/key restrictions.
+    # This changes only this host's preference; no tailnet policy or peers.
+    echo "disabling Tailscale SSH (using restricted OpenSSH instead)..." >&2
+    ${config.services.tailscale.package}/bin/tailscale set --ssh=false
+
     echo "configuring clamshell (disablesleep)..." >&2
     /usr/bin/pmset -a disablesleep 1 || \
       echo "warning: could not set disablesleep; closed-lid operation will sleep" >&2
