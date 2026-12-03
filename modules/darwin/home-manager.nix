@@ -31,6 +31,11 @@ in
     # `casks` is per-host -- see hosts/darwin/<host>.nix.
     enable = true;
 
+    # nix-homebrew installs the taps, but Bundle independently decides which
+    # taps to keep. Omitting them here lets cleanup untap homebrew/cask and
+    # cascade into uninstalling even apps explicitly declared in the Brewfile.
+    taps = builtins.attrNames config.nix-homebrew.taps;
+
     # Both of these already default to false upstream; set explicitly so a
     # future default change can't silently start upgrading casks on rebuild.
     # VS Code in particular must stay pinned: Remote-SSH requires the remote
@@ -86,6 +91,16 @@ in
   };
 
   assertions = [
+    {
+      assertion = config.homebrew.onActivation.cleanup == "none";
+      message = "System activation must not remove Homebrew apps, formulae or taps. Keep homebrew.onActivation.cleanup = \"none\" and review removals manually.";
+    }
+    {
+      assertion = lib.all
+        (tap: builtins.elem tap (map (entry: entry.name) config.homebrew.taps))
+        (builtins.attrNames config.nix-homebrew.taps);
+      message = "Every nix-homebrew managed tap must be declared in homebrew.taps, or Bundle cleanup can remove its installed apps.";
+    }
     {
       assertion = !config.local.dock.enable || config.local.dock.entries != [ ];
       message = ''

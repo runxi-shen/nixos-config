@@ -145,6 +145,19 @@
       devShells = forAllSystems devShell;
       apps = nixpkgs.lib.genAttrs darwinSystems mkDarwinApps;
 
+      # Inspect the rendered activation, not just successful Nix evaluation.
+      # This never runs activation or Homebrew and catches the cleanup incident.
+      checks = nixpkgs.lib.genAttrs darwinSystems (system: {
+        activation-safety = let pkgs = nixpkgs.legacyPackages.${system}; in
+          pkgs.runCommand "activation-safety" { } ''
+            PYTHONDONTWRITEBYTECODE=1 ${pkgs.python3}/bin/python3 -m unittest discover \
+              -s ${./tests} -p 'test_*.py'
+            ${pkgs.python3}/bin/python3 ${./tests/check-activation-safety.py} \
+              ${self.darwinConfigurations.runxi-mbp.system}
+            touch "$out"
+          '';
+      });
+
       # Keyed by HOSTNAME, not by system. Keying by system forced every Apple
       # Silicon Mac to an identical config and could not express a second
       # machine at all. `user` is threaded per-host, which is what lets

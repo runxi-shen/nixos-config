@@ -189,6 +189,15 @@ secrets set is currently empty — the plumbing exists, nothing uses it yet. Con
 
 ## Testing changes
 
+**A successful build is not proof that activation is safe.** Homebrew runs only on
+switch. Keep `homebrew.onActivation.cleanup = "none"` and declare every nix-homebrew
+managed tap in `homebrew.taps`; assertions enforce both. In 2026-12, an undeclared
+`homebrew/cask` tap plus forced cleanup removed 18 explicitly declared apps. The
+`activation-safety` flake check now inspects the rendered activation and Brewfile,
+with negative regression fixtures. Never test this by running forced cleanup.
+Old generations can still contain that destructive activation: do not blindly
+roll back to one. Inspect it with `python3 tests/check-activation-safety.py <system-path>`.
+
 1. `nix flake check`
 2. `nix run .#build` — builds without switching
 3. `nix eval --raw '.#homeConfigurations."rshen@oppy".activationPackage.drvPath'` if you
