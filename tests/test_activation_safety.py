@@ -37,6 +37,10 @@ class ActivationSafetyTest(unittest.TestCase):
             with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "destructive"):
                 self.run_check(self.command + " " + flag)
 
+    def test_rejects_implicit_gui_upgrades(self):
+        with self.assertRaisesRegex(ValueError, "no-upgrade"):
+            self.run_check(self.command.replace(" --no-upgrade", ""))
+
     def test_rejects_missing_official_cask_tap_even_without_cleanup_flag(self):
         self.brewfile.write_text(SAFE_BREWFILE.replace(' tap "homebrew/homebrew-cask"\n', ""))
         with self.assertRaisesRegex(ValueError, "homebrew/cask"):

@@ -3,6 +3,9 @@
   inputs = {
     # Explicit snapshot: even a blanket lock update must not move the system base.
     nixpkgs.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
+    # Keep the live transport unchanged during software maintenance. A daemon
+    # upgrade is a separate console-supervised operation, not part of this switch.
+    nixpkgs-network.url = "github:NixOS/nixpkgs/ef34387ddd751e1ab8857adf4676492d32eb24ec";
     home-manager.url = "github:nix-community/home-manager";
     agenix.url = "github:ryantm/agenix";
     claude-code.url = "github:sadjow/claude-code-nix";
@@ -30,7 +33,7 @@
       flake = false;
     };
   };
-  outputs = { self, darwin, claude-code, nix-homebrew, homebrew-bundle, homebrew-core, homebrew-cask, home-manager, nixpkgs, agenix, secrets } @inputs:
+  outputs = { self, darwin, claude-code, nix-homebrew, homebrew-bundle, homebrew-core, homebrew-cask, home-manager, nixpkgs, nixpkgs-network, agenix, secrets } @inputs:
     let
       inherit (self) outputs;
       # Kept for devShells and the Linux home closures this flake exports for
@@ -56,7 +59,7 @@
         type = "app";
         program = "${(nixpkgs.legacyPackages.${system}.writeScriptBin scriptName ''
           #!/usr/bin/env bash
-          PATH=${nixpkgs.legacyPackages.${system}.git}/bin:$PATH
+          PATH=${nixpkgs.legacyPackages.${system}.git}/bin:${nixpkgs.legacyPackages.${system}.python3}/bin:$PATH
           echo "Running ${scriptName} for ${system}"
           exec ${self}/apps/${system}/${scriptName} "$@"
         '')}/bin/${scriptName}";

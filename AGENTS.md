@@ -84,6 +84,10 @@ and hashes in `packages/agent-pins.json`. Reuse nixpkgs recipes. Pi also reaches
 `homes/rshen/agents.nix`; preserve that evaluation gate. DeepSeek is opt-in, not a service or
 a default installed package. Homebrew activation still disables automatic updates/upgrades
 and cleanup; updating tap pins alone does not upgrade existing casks. See the README.
+`nixpkgs-network` separately pins runxi-mbp's existing Tailscale derivation. Do not advance
+it during an ordinary software upgrade: any store-path change reloads the launchd daemon
+and can interrupt live SSH/lab connections. Compare the rendered and installed daemon
+plists byte-for-byte before activation. Network upgrades require separate console supervision.
 
 ## Architecture
 

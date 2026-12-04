@@ -1,4 +1,5 @@
-#!/bin/sh -e
+#!/bin/sh
+set -e
 
 GREEN='\033[1;32m'
 YELLOW='\033[1;33m'
@@ -21,8 +22,20 @@ sudo /run/current-system/sw/bin/darwin-rebuild --list-generations
 echo "${YELLOW}Enter the generation number for rollback:${NC}"
 read GEN_NUM
 
-if [ -z "$GEN_NUM" ]; then
-  echo "${RED}No generation number entered. Aborting rollback.${NC}"
+case "$GEN_NUM" in
+  ''|*[!0-9]*)
+    echo "${RED}Enter a numeric generation number. Aborting rollback.${NC}" >&2
+    exit 1
+    ;;
+esac
+
+TARGET="/nix/var/nix/profiles/system-${GEN_NUM}-link"
+# Old generations can still contain the destructive activation. Do not let a
+# recovery command silently reintroduce it or an implicit GUI upgrade.
+python3 "$(dirname "$0")/../../tests/check-activation-safety.py" "$TARGET"
+TRANSPORT="/Library/LaunchDaemons/com.tailscale.tailscaled.plist"
+if [ -e "$TRANSPORT" ] && ! cmp -s "$TRANSPORT" "$TARGET$TRANSPORT"; then
+  echo "${RED}Rollback would change Tailscale's daemon. Aborting.${NC}" >&2
   exit 1
 fi
 

@@ -40,6 +40,9 @@ in
   # now also declared in the Brewfile; cleanup remains an explicit, reviewed
   # manual operation. Remove conflicting apps such as tailscale-app explicitly.
   homebrew.onActivation.cleanup = "none";
+  # Also suppress Homebrew's automatic cleanup after individual installs or
+  # upgrades, not just Bundle's explicitly destructive cleanup flags.
+  nix-homebrew.extraEnv.HOMEBREW_NO_INSTALL_CLEANUP = "1";
 
   local.dock.entries = [
     { path = "/Applications/Slack.app/"; }

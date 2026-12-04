@@ -1,4 +1,5 @@
-#!/bin/sh -e
+#!/bin/sh
+set -e
 
 GREEN='\033[1;32m'
 YELLOW='\033[1;33m'
@@ -17,11 +18,26 @@ else
   HOST=$(scutil --get LocalHostName)
 fi
 
+# Evaluation overrides could resolve a mutable input differently after sudo.
+# Keep this safety entry point narrow; use the build app for diagnostics.
+if [ "$#" -ne 0 ]; then
+  echo "${RED}Extra Nix arguments are not accepted by guarded activation.${NC}" >&2
+  exit 1
+fi
+
 FLAKE_SYSTEM="darwinConfigurations.\"${HOST}\".system"
 
 export NIXPKGS_ALLOW_UNFREE=1
 
 echo "${YELLOW}Building for host ${HOST}...${NC}"
+
+# Freeze the source first: validate and activate the same immutable flake,
+# even if the working tree changes while sudo waits for authentication.
+# Explicit Git selection excludes ignored/untracked files; outPath also forces
+# materialization on Nix versions whose metadata omits a lazy source path.
+SNAPSHOT=$(nix --extra-experimental-features 'nix-command flakes' eval --raw --impure \
+  --expr '(builtins.getFlake ("git+file://" + toString ./.)).outPath')
+SNAPSHOT="path:$SNAPSHOT"
 
 # Membership test only. Deliberately NOT `nix eval .#<host>.system >/dev/null 2>&1`:
 # that evaluates the whole system closure and discards stderr, so a genuine
@@ -31,7 +47,7 @@ echo "${YELLOW}Building for host ${HOST}...${NC}"
 # spine, and any real evaluation failure now propagates verbatim from the
 # build below, which `set -e` still aborts on before sudo is ever reached.
 KNOWN=$(nix --extra-experimental-features 'nix-command flakes' eval \
-  --json .#darwinConfigurations --apply 'builtins.attrNames')
+  --json "$SNAPSHOT#darwinConfigurations" --apply 'builtins.attrNames')
 
 if ! printf '%s' "$KNOWN" | grep -q "\"${HOST}\""; then
   echo "${RED}No darwinConfiguration named '${HOST}'.${NC}"
@@ -40,13 +56,25 @@ if ! printf '%s' "$KNOWN" | grep -q "\"${HOST}\""; then
   exit 1
 fi
 
-nix --extra-experimental-features 'nix-command flakes' build ".#${FLAKE_SYSTEM}" "$@"
+SYSTEM=$(nix --extra-experimental-features 'nix-command flakes' build \
+  --no-link --print-out-paths "$SNAPSHOT#${FLAKE_SYSTEM}")
+
+# Building is not activation validation. Refuse the cleanup incident and
+# implicit GUI upgrades before changing the system profile.
+python3 "$(dirname "$0")/../../tests/check-activation-safety.py" "$SYSTEM"
+
+# Never restart or remove the transport carrying live SSH sessions as a side
+# effect of an ordinary software switch. Network maintenance is separate.
+TRANSPORT="/Library/LaunchDaemons/com.tailscale.tailscaled.plist"
+if [ -e "$TRANSPORT" ] && ! cmp -s "$TRANSPORT" "$SYSTEM$TRANSPORT"; then
+  echo "${RED}Tailscale's daemon would change. Aborting before activation.${NC}" >&2
+  echo "${YELLOW}Use a separate console-supervised network maintenance window.${NC}" >&2
+  exit 1
+fi
 
 echo "${YELLOW}Switching to new generation...${NC}"
 # See https://github.com/nix-darwin/nix-darwin/issues/1457 on why we need sudo
-sudo ./result/sw/bin/darwin-rebuild switch --flake ".#${HOST}" "$@"
-
-echo "${YELLOW}Cleaning up...${NC}"
-unlink ./result
+sudo "$SYSTEM/sw/bin/darwin-rebuild" check --flake "$SNAPSHOT#${HOST}"
+sudo "$SYSTEM/sw/bin/darwin-rebuild" switch --flake "$SNAPSHOT#${HOST}"
 
 echo "${GREEN}Switch to new generation complete!${NC}"

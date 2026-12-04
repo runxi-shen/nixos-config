@@ -24,6 +24,9 @@ def check(system):
         if argument.split("=", 1)[0] in {"--force-cleanup", "--cleanup", "--zap"}:
             raise ValueError(f"Activation contains destructive Homebrew flag: {argument}")
 
+    if "--no-upgrade" not in command:
+        raise ValueError("Activation must use --no-upgrade; GUI upgrades require a separate supervised step")
+
     brewfiles = [arg.removeprefix("--file=") for arg in command if arg.startswith("--file=")]
     if len(brewfiles) != 1:
         raise ValueError("Expected an explicit generated Brewfile")
@@ -46,7 +49,7 @@ def check(system):
     if missing:
         raise ValueError(f"Brewfile omits taps needed by Bundle/casks: {sorted(missing)}")
 
-    print("PASS: activation cannot force Homebrew cleanup; Bundle/cask taps are declared")
+    print("PASS: no Homebrew cleanup or implicit upgrades; Bundle/cask taps are declared")
 
 
 if __name__ == "__main__":

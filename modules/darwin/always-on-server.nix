@@ -12,7 +12,7 @@
 #   2. Something panics or wedges  -> restartAfterFreeze brings it back.
 #   3. FileVault stops a reboot    -> unavoidable by design; see the
 #                                     `authrestart` note under power, below.
-{ config, lib, pkgs, user, ... }:
+{ config, lib, pkgs, inputs, user, ... }:
 
 {
   # ---------------------------------------------------------------------------
@@ -69,7 +69,12 @@
   # Consequence: no menubar icon on this host, and `tailscale-app` must stay
   # out of its cask list -- two tailscaled instances fight over the utun
   # interface. Use the CLI here; the GUI lives on the other Mac.
-  services.tailscale.enable = true;
+  services.tailscale = {
+    enable = true;
+    # Preserve the exact running derivation and launchd plist: changing only
+    # the version back with a new toolchain would still restart the daemon.
+    package = inputs.nixpkgs-network.legacyPackages.${pkgs.stdenv.hostPlatform.system}.tailscale;
+  };
 
   # Modern tailscaled manages /etc/resolver itself and refuses to follow
   # nix-darwin's symlink out of that directory ("path escapes from parent").

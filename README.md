@@ -69,6 +69,12 @@ unchecked artifacts: pinning their recipes does not pin their app binaries. GUI 
 and vendor installers can create mutable copies outside Nix. User settings, plugins, sessions, credentials, and hosted models are
 also outside the pins. Do not use `pi update self` or vendor installers to bypass Nix.
 
+The reviewed activation preview, app recovery copies, deferred networking update, and
+per-app GUI upgrade plan are recorded in
+[the workstation upgrade report](docs/workstation-upgrade-2026-12-03.md). Tailscale on
+`runxi-mbp` is separately pinned to its existing derivation via `nixpkgs-network`, so a
+software switch does not restart the transport carrying existing SSH sessions.
+
 ## Setting up a new Mac
 
 1. **Install Nix.** Either [Determinate](https://determinate.systems/nix) or the upstream
