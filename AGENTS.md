@@ -81,8 +81,8 @@ then rebuild and run the rendered activation-safety check. Other inputs are pinn
 
 Fast-moving agent overrides live in `packages/agents.nix`, with exact versions, revisions,
 and hashes in `packages/agent-pins.json`. Reuse nixpkgs recipes. Pi also reaches Linux via
-`homes/rshen/agents.nix`; preserve that evaluation gate. DeepSeek is opt-in, not a service or
-a default installed package. Homebrew activation still disables automatic updates/upgrades
+`homes/rshen/agents.nix`; preserve that evaluation gate. DeepSeek is installed only on
+runxi-mbp as a normal CLI package (`dsh`), without a service or custom launcher. Homebrew activation still disables automatic updates/upgrades
 and cleanup; updating tap pins alone does not upgrade existing casks. See the README.
 `nixpkgs-network` separately pins runxi-mbp's existing Tailscale derivation. Do not advance
 it during an ordinary software upgrade: any store-path change reloads the launchd daemon

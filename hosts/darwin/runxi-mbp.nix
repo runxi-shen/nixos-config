@@ -94,7 +94,7 @@ in
     # modules/darwin/onedrive-purdue.nix when the second Mac grew it too.
     home.file."Nutstore".source = config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/NutstoreFiles/Nutstore";
-    # DeepSeek remains opt-in through .#deepseek-harness; no background service.
-    home.packages = [ agents.agy agents.antigravity ];
+    # Expose dsh directly on PATH, without a web service or custom launcher.
+    home.packages = [ agents.deepseek-harness agents.agy agents.antigravity ];
   };
 }

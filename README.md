@@ -48,18 +48,19 @@ nixpkgs recipes in `packages/agents.nix`.
 | Claude Code | 2.1.336 (locked flake input) |
 | Antigravity CLI (`agy`) | 1.5.23 |
 | Antigravity Mac app | 2.37.0, build 6712985268387840 |
-| DeepSeek Harness (optional) | 0.2.2-rc.5 |
+| DeepSeek Harness (`dsh`) | 0.2.2-rc.5 |
 
 Antigravity CLI and the Mac app are installed on `runxi-mbp` from hash-verified vendor
 archives, not a mutable bootstrap installer. `agy` has its self-updater disabled. The Mac
 app is store-backed and checked for its bundle version and code signature. Pi's source,
 dependency cache, and bundled model catalog are pinned separately.
 
-DeepSeek is **not installed by default** and has no launchd service or custom launcher.
-Run the pinned package explicitly with `nix run .#deepseek-harness -- --help`, or use its
-`headless` profile for one-shot terminal tasks. This release does not ship an interactive
-`tui` profile, despite the custom-profile examples in its help. Existing `~/.dsh` data is
-left alone; authentication and model calls have not been tested.
+DeepSeek is installed on `runxi-mbp` as the ordinary `dsh` command after activation,
+without a launchd service or custom launcher. From a project directory, run `dsh --help`
+or `dsh headless "Summarize this project without changing files"`. A temporary `nix shell`
+is not required. This release does not ship an interactive `tui` profile, despite the
+custom-profile examples in its help. Existing `~/.dsh` data is left alone; authentication
+and model calls have not been tested.
 
 These are reproducible software selections, not a claim that installed software has been
 upgraded before activation. Homebrew auto-update, activation upgrades, and cleanup remain
