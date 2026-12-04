@@ -1,6 +1,6 @@
 cask "openwhispr" do
-  version "1.10.2"
-  sha256 "9a0ebf207a96ca7d039d45299a80d0da1172a6aebed52fd63a65e09cff44463d"
+  version "1.12.2"
+  sha256 "324f3b071dc21325701a6b25f0672b29c5829f191e850d2eb09516d8bb1179ea"
 
   url "https://github.com/OpenWhispr/openwhispr/releases/download/v#{version}/OpenWhispr-#{version}-arm64.dmg"
   name "OpenWhispr"

@@ -73,10 +73,17 @@ nix run nixpkgs#statix -- check .   # lint (the only CI job)
 `build` and `build-switch` resolve the host at runtime via `scutil --get LocalHostName`,
 and accept an explicit override: `nix run .#build-switch -- <host>`.
 
-**Updating inputs.** `nixpkgs` is deliberately pinned to `241313f4e8e5` (2026-07-19) because
-of a livekit-on-darwin breakage. Use `nix flake lock` to prune orphaned nodes — it preserves
-pins. `nix flake update` (no argument) would silently un-pin nixpkgs. To bump one input:
-`nix flake update claude-code`.
+**Updating inputs.** `nixpkgs.url` explicitly pins `c555305170f8bdcc9d420912c04cdf3d6d61d08c`
+(2026-12 snapshot). This replaces the old livekit-on-Darwin workaround; the full Mac system
+builds with this snapshot. A blanket lock update cannot move that URL. Change it deliberately,
+then rebuild and run the rendered activation-safety check. Other inputs are pinned by
+`flake.lock`; update them explicitly, e.g. `nix flake update claude-code`.
+
+Fast-moving agent overrides live in `packages/agents.nix`, with exact versions, revisions,
+and hashes in `packages/agent-pins.json`. Reuse nixpkgs recipes. Pi also reaches Linux via
+`homes/rshen/agents.nix`; preserve that evaluation gate. DeepSeek is opt-in, not a service or
+a default installed package. Homebrew activation still disables automatic updates/upgrades
+and cleanup; updating tap pins alone does not upgrade existing casks. See the README.
 
 ## Architecture
 

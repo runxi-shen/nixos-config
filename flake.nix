@@ -1,7 +1,8 @@
 {
   description = "General Purpose Configuration for macOS";
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Explicit snapshot: even a blanket lock update must not move the system base.
+    nixpkgs.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
     home-manager.url = "github:nix-community/home-manager";
     agenix.url = "github:ryantm/agenix";
     claude-code.url = "github:sadjow/claude-code-nix";
@@ -97,8 +98,8 @@
       # afermg's homes/amunoz/machines/oppy.nix. This is step one of that path,
       # not a one-shot replacement.
       homeModules.rshen-agents = {
-        # Namespaced so a consumer's extraSpecialArgs cannot shadow our pins;
-        # see the comment in homes/rshen/agents.nix.
+        # Avoid the consumer's ordinary inputs/outputs argument names.
+        # Consumers must reserve rshenInputs; see homes/rshen/agents.nix.
         _module.args = {
           inherit inputs outputs;
           rshenInputs = inputs;
@@ -144,6 +145,10 @@
 
       devShells = forAllSystems devShell;
       apps = nixpkgs.lib.genAttrs darwinSystems mkDarwinApps;
+      packages = nixpkgs.lib.genAttrs darwinSystems (system:
+        import ./packages/agents.nix {
+          pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
+        });
 
       # Inspect the rendered activation, not just successful Nix evaluation.
       # This never runs activation or Homebrew and catches the cleanup incident.

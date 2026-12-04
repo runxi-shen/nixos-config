@@ -1,0 +1,31 @@
+{
+  "deepseek-harness": {
+    "version": "0.2.2-rc.5",
+    "rev": "9c2670d3bce5275e0d1610272958121af87787bb",
+    "sourceHash": "sha256-CfctCHM34m49S940yXgSPDwBQivUIoDeN36nHBegh2g=",
+    "pnpmDepsHash": "sha256-md84fDBaEnqdQxlsTpaGTkGWWH1dLUGwlSp0EJ+aOA4="
+  },
+  "pi": {
+    "version": "1.8.0",
+    "rev": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+    "sourceHash": "sha256-2ED0qTKjbaIRfHq5Y8Rj72gGQHsTWwtDz3/cT5MwHc0=",
+    "npmDepsHash": "sha256-Sl3iRL7kaEJZ7zOJV1iZarUYyw0wqAD+VrmXWK0mmC8=",
+    "modelDataHash": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+  },
+  "codex": {
+    "version": "0.173.0",
+    "url": "https://github.com/openai/codex/releases/download/rust-v0.173.0/codex-package-aarch64-apple-darwin.tar.gz",
+    "hash": "sha256-EoqsO8ED7JvOuYJFszVNP+sGQpHYDuSJV1O5F0724Tw="
+  },
+  "agy": {
+    "version": "1.5.23",
+    "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.23-4790387785728000/darwin-arm/cli_mac_arm64.tar.gz",
+    "hash": "sha512-y5CcuPPXLSaBt/Ak+32VtY73/f+8qPdiu4OWhbPxetU3wVtGM6o/sz+9QfNBT1nhTX1jdYKpGG6BfZAc8OH/kA=="
+  },
+  "antigravity": {
+    "version": "2.37.0",
+    "buildId": "6712985268387840",
+    "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.37.0-6712985268387840/darwin-arm/Antigravity.zip",
+    "hash": "sha256-Y66svGsUYtkZ/VBWKrrWaMot5U8g5WteoAYppJEY/5A="
+  }
+}

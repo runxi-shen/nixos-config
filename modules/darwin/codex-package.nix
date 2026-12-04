@@ -3,20 +3,25 @@
 # together: the CLI resolves them relative to its installed package.
 { lib, stdenvNoCC, fetchurl, installShellFiles }:
 
+let
+  pin = (builtins.fromJSON (builtins.readFile ../../packages/agent-pins.json)).codex;
+in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "codex";
-  version = "0.153.4";
+  inherit (pin) version;
 
-  src = fetchurl {
-    url = "https://github.com/openai/codex/releases/download/rust-v${finalAttrs.version}/codex-package-aarch64-apple-darwin.tar.gz";
-    hash = "sha256-NUONofv3ptt92zvOyERI+mAVuhiEYUcql9nR2n2cQ1M=";
-  };
+  src = fetchurl { inherit (pin) url hash; };
 
   sourceRoot = ".";
   nativeBuildInputs = [ installShellFiles ];
   dontBuild = true;
   # Preserve the upstream binaries and their signatures.
   dontFixup = true;
+
+  preInstall = ''
+    export HOME="$TMPDIR/codex-check" CODEX_HOME="$TMPDIR/codex-check/.codex"
+    mkdir -p "$CODEX_HOME"
+  '';
 
   installPhase = ''
     runHook preInstall
@@ -34,8 +39,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook preInstallCheck
     test "$("$out/bin/codex" --version)" = "codex-cli ${finalAttrs.version}"
     "$out/bin/codex-code-mode-host" --help > /dev/null
+    "$out/bin/codex-exec-server" --help > /dev/null
     "$out/codex-path/rg" --version > /dev/null
-    "$out/codex-resources/zsh/bin/zsh" --version > /dev/null
     runHook postInstallCheck
   '';
 

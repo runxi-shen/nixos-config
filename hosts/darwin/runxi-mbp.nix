@@ -9,6 +9,9 @@
 # renaming this machine later means editing one string in flake.nix.
 { config, pkgs, lib, user, ... }:
 
+let
+  agents = import ../../packages/agents.nix { inherit pkgs; };
+in
 {
   imports = [
     # Purdue OneDrive: the ~/Purdue_OneDrive alias and the tombstone that keeps
@@ -46,6 +49,7 @@
     { path = "/Applications/Google Chrome.app/"; }
     { path = "/Applications/Visual Studio Code.app/"; }
     { path = "/Applications/Claude.app/"; }
+    { path = "${agents.antigravity}/Applications/Antigravity.app"; }
     { path = "/Applications/Discord.app/"; }
     {
       path = "${config.users.users.${user}.home}/.local/share/";
@@ -87,5 +91,7 @@
     # modules/darwin/onedrive-purdue.nix when the second Mac grew it too.
     home.file."Nutstore".source = config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/NutstoreFiles/Nutstore";
+    # DeepSeek remains opt-in through .#deepseek-harness; no background service.
+    home.packages = [ agents.agy agents.antigravity ];
   };
 }

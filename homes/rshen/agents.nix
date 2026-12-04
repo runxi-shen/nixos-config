@@ -16,7 +16,8 @@
 # `rshenInputs` rather than plain `inputs` is what makes it hold: a consuming
 # flake passes its own `inputs` through home-manager's extraSpecialArgs, which
 # would shadow ours and quietly undo the pinning. homeModules.rshen-agents sets
-# `_module.args.rshenInputs = inputs`, and that namespaced name cannot collide.
+# `_module.args.rshenInputs = inputs`. Consumers must reserve that name: an
+# explicit `extraSpecialArgs.rshenInputs` would override it too.
 #
 # Deliberately NOT in ./dev.nix or ./packages.nix: those are not exported, and
 # this module must stay importable on its own by a consumer that already has its
@@ -36,11 +37,12 @@ let
   # "simplify" that to `ourPkgs.claude-code`: it would fail on any consumer
   # without allowUnfree.
   ourPkgs = rshenInputs.nixpkgs.legacyPackages.${system};
+  pinnedAgents = import ../../packages/agents.nix { pkgs = ourPkgs; };
 in
 {
   home.packages = [
     # Mac releases need to keep pace with model support independently of
-    # nixpkgs. Linux tracks the pinned nixpkgs package (currently 0.154.0);
+    # nixpkgs. Linux tracks the pinned nixpkgs package;
     # the prebuilt Mac release is never evaluated there.
     (if system == "aarch64-darwin" then
       ourPkgs.callPackage ../../modules/darwin/codex-package.nix { }
@@ -50,7 +52,7 @@ in
     # Absent entirely from neusis's pin. Upstream is earendil-works/pi, which is
     # the same repository as the older badlogic/pi-mono path (GitHub repo id
     # 1035029907 -- the old path is a transfer redirect). Binary is `pi`.
-    ourPkgs.pi-coding-agent
+    pinnedAgents.pi
 
     # From the claude-code flake input rather than the overlay: an overlay would
     # have to be applied to the consumer's pkgs, and neusis already sets
