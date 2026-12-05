@@ -2,9 +2,9 @@
 # and x86_64-linux. The full profile currently imports this on the Macs; the lab
 # servers import only agents.nix through the narrow exported module.
 #
-# Anything Mac- or desktop-only belongs in ./gui.nix; anything specific to one
-# server belongs in ./machines/<host>.nix.
-{ pkgs, ... }:
+# Mac-only CLI belongs in modules/darwin/packages.nix; desktop tools belong in
+# ./gui.nix. Server-specific packages stay in the consuming repo.
+{ pkgs, lib, ... }:
 
 {
   home.packages = with pkgs; [
@@ -12,7 +12,6 @@
     age # File encryption tool (used by agenix)
     gnupg # GNU Privacy Guard
     libfido2 # FIDO2 library
-    openssh # SSH client and server
 
     # CLI essentials
     bat # Cat clone with syntax highlighting
@@ -29,7 +28,6 @@
     killall # Kill processes by name
     ncdu # Disk space utility
     ripgrep # Fast text search tool
-    tmux # Terminal multiplexer
     tree # Directory tree viewer
     wget # File downloader
 
@@ -58,5 +56,8 @@
     # Shell
     bash-completion # Bash completion scripts
     zsh-powerlevel10k # Zsh theme
+  ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    # macOS must use Apple's SSH client for login-Keychain passphrases.
+    pkgs.openssh
   ];
 }

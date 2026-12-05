@@ -197,7 +197,6 @@ in
 
           " Relative line numbers for easy movement
           set relativenumber
-          set rnu
 
           "" Whitespace rules
           set tabstop=8
@@ -210,8 +209,6 @@ in
           set gdefault
 
           "" Statusbar
-          set nocompatible " Disable vi-compatibility
-          set laststatus=2 " Always show the statusline
           let g:airline_theme='bubblegum'
           let g:airline_powerline_fonts = 1
 
@@ -255,20 +252,7 @@ in
 
           "" Like a boss, sudo AFTER opening the file to write
           cmap w!! w !sudo tee % >/dev/null
-
-          let g:startify_lists = [
-            \ { 'type': 'dir',       'header': ['   Current Directory '. getcwd()] },
-            \ { 'type': 'sessions',  'header': ['   Sessions']       },
-            \ { 'type': 'bookmarks', 'header': ['   Bookmarks']      }
-            \ ]
-
-          let g:startify_bookmarks = [
-            \ '~/.local/share/src',
-            \ ]
-
-          let g:airline_theme='bubblegum'
-          let g:airline_powerline_fonts = 1
-          '';
+        '';
       };
 
       ssh = {
@@ -277,11 +261,32 @@ in
         # Was a pair of absolute per-platform branches keyed on isLinux /
         # isDarwin. homeDirectory already encodes both, for any username.
         includes = [ "${config.home.homeDirectory}/.ssh/config_external" ];
-        settings = {
+        # The shared lab servers, reached over Tailscale MagicDNS. Declared here
+        # rather than left to `config_external` so that anything reading
+        # ~/.ssh/config -- VS Code's Remote-SSH host list in particular -- is
+        # generated like the rest of the profile. The tailnet FQDN is spelled
+        # out so resolution does not depend on the MagicDNS search domain.
+        # `rshen` is the account on all three; see `home.username` above.
+        settings = lib.genAttrs [ "karkinos" "oppy" "spirit" ] (host: {
+          HostName = "${host}.tail27b080.ts.net";
+          User = "rshen";
+          # known_hosts was populated under the short names, and MagicDNS hands
+          # out no key material -- pin verification to the short name so the
+          # FQDN above does not read as a brand-new, untrusted host.
+          HostKeyAlias = host;
+          # Tailscale can silently drop an idle relay; keep the VS Code remote
+          # session from hanging on a dead socket.
+          ServerAliveInterval = 60;
+        }) // {
           "*" = {
             # Set the default values we want to keep
             SendEnv = [ "LANG" "LC_*" ];
             HashKnownHosts = true;
+          } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+            # The agent is empty after reboot; Apple's SSH reloads from Keychain.
+            IgnoreUnknown = "UseKeychain";
+            UseKeychain = true;
+            AddKeysToAgent = "yes";
           };
         };
       };

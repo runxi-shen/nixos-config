@@ -67,7 +67,7 @@ nix run .#rollback       # list generations and switch back to one
 nix run .#clean          # garbage-collect generations older than 7 days
 
 nix flake check          # validate all outputs
-nix run nixpkgs#statix -- check .   # lint (the only CI job)
+nix run --inputs-from . nixpkgs#statix -- check .   # lint using this flake's pin
 ```
 
 `build` and `build-switch` resolve the host at runtime via `scutil --get LocalHostName`,
@@ -99,7 +99,7 @@ homes/rshen/           the portable home profile
   core.nix             zsh, git, vim, tmux, direnv, ssh; declares options.rshen.*
   packages.nix         portable CLI
   dev.nix              toolchain; PORTABLE -- see warning below
-  agents.nix           claude-code, codex, pi-coding-agent; ALSO exported
+  agents.nix           claude-code, codex, pi-coding-agent, agy; ALSO exported
   gui.nix              alacritty, fonts, zed-editor; Darwin-gated with mkIf
   config/p10k.zsh
 hosts/darwin/
@@ -180,10 +180,12 @@ be coordinated with neusis because it changes the home configuration on shared m
 - `imports` cannot branch on `pkgs`. `pkgs` arrives via `_module.args`, which is part of
   `config`, and `imports` resolves first — so `lib.optional pkgs.stdenv.…` there is an
   infinite recursion. Import unconditionally and gate with `lib.mkIf` (see `gui.nix`).
-- `agents.nix` sources packages from `rshenInputs.nixpkgs.legacyPackages`, not ambient
-  `pkgs`, so the servers get our pins rather than neusis's older ones. `legacyPackages`
-  carries no `nixpkgs.config`, so nothing unfree may come from it — that is why
-  `claude-code` comes from its flake input instead.
+- `agents.nix` sources packages from `rshenInputs.nixpkgs`, not ambient `pkgs`, so the
+  servers get our pins rather than neusis's older ones. Free agents use `legacyPackages`;
+  Claude Code comes from its own flake input. Antigravity CLI uses a separate import with
+  an unfree predicate limited to that package, never the consumer's package policy.
+  The complete Codex recipe is shared in `modules/shared/codex-package.nix`: Linux keeps
+  its 0.171.0 release pin; the Mac override uses the verified 0.173.0 manifest pin.
 
 ### Overlays
 
@@ -219,7 +221,10 @@ roll back to one. Inspect it with `python3 tests/check-activation-safety.py <sys
 
 ## CI
 
-One workflow: `statix` lint. The three upstream workflows that built
+One workflow: `statix` lint and Gitleaks scanning of current files, both resolved from
+this flake's locked nixpkgs via `--inputs-from .` rather than the global registry.
+The workflow has read-only repository access and does not persist checkout credentials.
+The three upstream workflows that built
 `dustinlyons/nixos-config` templates were removed — one was scheduled weekly and would have
 auto-PR'd an unpinned `flake.lock` over the deliberate nixpkgs pin.
 
@@ -229,9 +234,11 @@ so both are pinned to release tags (`actions/checkout@v4`,
 `DeterminateSystems/nix-installer-action@v22`) rather than `@main`, which re-resolved on
 every run and could break CI from a third party's push.
 
-`lint.yml` sets `paths-ignore: ['.github/**', 'README.md']`, so a commit touching only CI or
-the README does **not** trigger it — a workflow change is first exercised on the next push
-that touches a `.nix` file.
+`lint.yml` runs on every push and pull request targeting `main`, including CI and README
+changes. Gitleaks scans the checked-out files, not historical commits. For a history audit:
+`nix run --inputs-from . nixpkgs#gitleaks -- git . --log-opts='--all' --redact=100`.
+An inherited OpenAI-style credential remains in the 2023 history; its owner must confirm
+revocation. Never add the credential itself to an issue, log, or allowlist.
 
 ## History
 

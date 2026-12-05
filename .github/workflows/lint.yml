@@ -1,27 +1,24 @@
-name: Statix Lint
+name: Lint and secrets
 
 on:
   push:
     branches:
       - main
-    paths-ignore:
-      - '.github/**'
-      - 'README.md'
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - '.github/**'
-      - 'README.md'
+
+permissions:
+  contents: read
 
 jobs:
   lint:
     runs-on: ubuntu-latest
-    outputs:
-      lint-success: ${{ steps.build-result.outputs.success }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install Nix
         # Pinned to a release tag, not @main. @main was inherited from upstream
@@ -33,17 +30,9 @@ jobs:
         uses: DeterminateSystems/nix-installer-action@v22
 
       - name: Run statix linter
-        run: |
-          echo "Linting Flake..."
-          if nix run --extra-experimental-features 'nix-command flakes' nixpkgs#statix -- check .; then
-            echo "success=true" >> $GITHUB_ENV
-          else
-            echo "Lint failed, listing flake.lock for debugging:"
-            cat flake.lock
-            echo "success=false" >> $GITHUB_ENV
-            exit 1
-          fi
+        # Resolve nixpkgs from this flake's lock, not the global registry.
+        run: nix run --extra-experimental-features 'nix-command flakes' --inputs-from . nixpkgs#statix -- check .
 
-      - name: Determine lint result
-        id: build-result
-        run: echo "success=${{ env.success }}" >> $GITHUB_OUTPUT
+      - name: Scan current files for secrets
+        # Historical credentials need revocation; don't hide them in an allowlist.
+        run: nix run --inputs-from . nixpkgs#gitleaks -- dir . --redact=100

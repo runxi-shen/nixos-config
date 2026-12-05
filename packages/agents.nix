@@ -45,7 +45,11 @@ in
     meta = old.meta // { platforms = [ "aarch64-darwin" ]; };
   });
 
-  codex = pkgs.callPackage ../modules/darwin/codex-package.nix { };
+  codex = (pkgs.callPackage ../modules/shared/codex-package.nix { }).overrideAttrs (old: {
+    inherit (pins.codex) version;
+    src = pkgs.fetchurl { inherit (pins.codex) url hash; };
+    meta = old.meta // { platforms = [ "aarch64-darwin" ]; };
+  });
 
   agy = pkgs.antigravity-cli.overrideAttrs (old: {
     inherit (pins.agy) version;

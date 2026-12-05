@@ -38,16 +38,25 @@ let
   # without allowUnfree.
   ourPkgs = rshenInputs.nixpkgs.legacyPackages.${system};
   pinnedAgents = import ../../packages/agents.nix { pkgs = ourPkgs; };
+  # Antigravity is unfree; allow only this package without changing the consumer's policy.
+  antigravityPkgs = import rshenInputs.nixpkgs {
+    inherit system;
+    config.allowUnfreePredicate = pkg: pkgs.lib.getName pkg == "antigravity-cli";
+  };
+  pinnedUnfreeAgents = import ../../packages/agents.nix { pkgs = antigravityPkgs; };
 in
 {
   home.packages = [
-    # Mac releases need to keep pace with model support independently of
-    # nixpkgs. Linux tracks the pinned nixpkgs package;
-    # the prebuilt Mac release is never evaluated there.
     (if system == "aarch64-darwin" then
-      ourPkgs.callPackage ../../modules/darwin/codex-package.nix { }
+      pinnedUnfreeAgents.agy
     else
-      ourPkgs.codex)
+      antigravityPkgs.antigravity-cli)
+
+    # Preserve Linux's complete pinned release and the newer tested Mac pin.
+    (if system == "aarch64-darwin" then
+      pinnedAgents.codex
+    else
+      ourPkgs.callPackage ../../modules/shared/codex-package.nix { })
 
     # Absent entirely from neusis's pin. Upstream is earendil-works/pi, which is
     # the same repository as the older badlogic/pi-mono path (GitHub repo id

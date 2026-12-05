@@ -15,9 +15,10 @@ nixpkgs 26.11 dropped that platform.
 | `clean` | garbage-collect generations older than 7 days |
 | `check-keys`, `copy-keys`, `create-keys` | age key management for agenix |
 
-`build`, `build-switch` and `rollback` resolve the target host at runtime from
+`build` and `build-switch` resolve the target host at runtime from
 `scutil --get LocalHostName`, since `darwinConfigurations` is keyed by hostname. Pass a host
 explicitly to override: `nix run .#build-switch -- <host>`.
+`rollback` restores an existing system generation without evaluating the flake.
 
 There is deliberately no `apply`. It was upstream's fresh-install onboarding script: it
 `sed`-replaced `%USER%` tokens across every file in the tree and spliced `flake.nix` against

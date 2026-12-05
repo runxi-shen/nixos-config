@@ -95,6 +95,6 @@ in
     home.file."Nutstore".source = config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/NutstoreFiles/Nutstore";
     # Expose dsh directly on PATH, without a web service or custom launcher.
-    home.packages = [ agents.deepseek-harness agents.agy agents.antigravity ];
+    home.packages = [ agents.deepseek-harness agents.antigravity ];
   };
 }
